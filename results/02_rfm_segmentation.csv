@@ -1,0 +1,7 @@
+segment,customers,avg_recency_days,avg_orders,avg_spend,total_revenue,revenue_share_pct
+Champions,1485,19.0,15.6,8145.94,12096719.99,69.6
+Loyal,1223,77.0,5.4,2203.07,2694360.1,15.5
+At Risk,818,366.0,5.0,2081.79,1702904.49,9.8
+Regular,1014,239.0,1.3,382.67,388032.0,2.2
+Lost,901,556.0,1.2,354.83,319698.49,1.8
+New / Promising,437,26.0,1.5,396.09,173089.18,1.0

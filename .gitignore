@@ -1,0 +1,4 @@
+data/*.db
+data/*.zip
+data/*.xlsx
+__pycache__/

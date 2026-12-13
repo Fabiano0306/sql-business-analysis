@@ -1,0 +1,4 @@
+customer_type,customers,customer_share_pct,revenue,revenue_share_pct,avg_orders
+One-time,1623,27.6,560272.56,3.2,1.0
+Repeat,4255,72.4,16814531.71,96.8,8.3
+Cancellations (all rows),8292,,-1462050.61,1.85,
