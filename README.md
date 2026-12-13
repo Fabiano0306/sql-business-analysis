@@ -1,66 +1,66 @@
-# SQL Business Analysis — E-commerce Revenue, RFM & Retention
+# Análise de Negócio em SQL — Receita, RFM e Retenção de E-commerce
 
-> **PT-BR:** Análise de negócio em SQL sobre **1,03 milhão de transações reais** de um e-commerce britânico (2009–2011): receita mensal e sazonalidade, segmentação de clientes RFM, retenção por coorte, Pareto de produtos e desempenho por país — usando CTEs, window functions (`LAG`, `NTILE`, somas acumuladas), joins e agregações condicionais.
+**[English version](README.en.md)** · Português (Brasil)
 
-Six business questions answered **in SQL** (SQLite dialect, portable to PostgreSQL/BigQuery with minor date-function changes) over the UCI *Online Retail II* dataset: 1,033,036 transaction rows, 53,628 invoices, 5,942 identified customers, 43 countries, Dec 2009 – Dec 2011.
+Seis perguntas de negócio respondidas **em SQL** (dialeto SQLite, portável para PostgreSQL/BigQuery com ajustes mínimos nas funções de data) sobre o dataset *Online Retail II* da UCI: 1.033.036 linhas de transações, 53.628 pedidos, 5.942 clientes identificados, 43 países, dez/2009 – dez/2011.
 
-## Key findings
+## Principais achados
 
-| Question | Answer |
+| Pergunta | Resposta |
 |---|---|
-| When does revenue peak? | **November** both years (£1.46M in 2010, £1.50M in 2011) — pre-Christmas wholesale seasonality, followed by a sharp December drop |
-| Who drives revenue? | **RFM "Champions"** (25% of identified customers, avg 15.6 orders) generate **69.6%** of identified-customer revenue |
-| Do customers come back? | **72.4%** of identified customers are repeat buyers and account for **96.8%** of identified revenue; one-time buyers are 27.6% of customers but only 3.2% of revenue |
-| Retention by cohort | The Dec/2009 cohort still had **37.6%** active 12 months later; later cohorts retain ~13–25% at month 12 |
-| Product concentration | Top 100 of ~4,917 products = **29.3%** of revenue; top 500 = **63.0%** — a long-tail catalog, not a winner-take-all one |
-| Geography | UK = **85.0%** of revenue, but Netherlands avg order (£2,430) is 5× the UK's (£477) — international orders are wholesale-sized |
-| Cancellations | 1.85% of rows, **−£1.46M** reversed revenue |
+| Quando a receita atinge o pico? | **Novembro** nos dois anos (£1,46M em 2010, £1,50M em 2011) — sazonalidade de atacado pré-Natal, seguida de queda forte em dezembro |
+| Quem gera a receita? | Os **"Champions" do RFM** (25% dos clientes identificados, média de 15,6 pedidos) geram **69,6%** da receita de clientes identificados |
+| Cliente volta a comprar? | **72,4%** dos clientes identificados são recorrentes e respondem por **96,8%** da receita identificada; quem compra uma vez só é 27,6% dos clientes, mas apenas 3,2% da receita |
+| Retenção por coorte | A coorte de dez/2009 ainda tinha **37,6%** ativa 12 meses depois; coortes posteriores retêm ~13–25% no mês 12 |
+| Concentração de produtos | Top 100 de ~4.917 produtos = **29,3%** da receita; top 500 = **63,0%** — catálogo de cauda longa, não de vencedor único |
+| Geografia | Reino Unido = **85,0%** da receita, mas o ticket médio da Holanda (£2.430) é 5× o britânico (£477) — pedidos internacionais são tamanho atacado |
+| Cancelamentos | 1,85% das linhas, **−£1,46M** de receita revertida |
 
-![Monthly revenue](images/monthly_revenue.png)
-![RFM segments](images/rfm_segments.png)
-![Product Pareto](images/product_pareto.png)
+![Receita mensal](images/monthly_revenue.png)
+![Segmentos RFM](images/rfm_segments.png)
+![Pareto de produtos](images/product_pareto.png)
 
-## Queries
+## Consultas
 
-| File | Business question | SQL techniques |
+| Arquivo | Pergunta de negócio | Técnicas SQL |
 |---|---|---|
-| [`queries/01_monthly_revenue.sql`](queries/01_monthly_revenue.sql) | Monthly revenue, growth, cumulative | CTE, `LAG`, window `SUM` |
-| [`queries/02_rfm_segmentation.sql`](queries/02_rfm_segmentation.sql) | Which customer segments matter? | CTEs, `NTILE` quintiles, `CASE` |
-| [`queries/03_cohort_retention.sql`](queries/03_cohort_retention.sql) | Do cohorts keep buying? | Self-join on first purchase, date math, conditional aggregation |
-| [`queries/04_product_pareto.sql`](queries/04_product_pareto.sql) | How concentrated is product revenue? | `ROW_NUMBER`, cumulative share window |
-| [`queries/05_country_performance.sql`](queries/05_country_performance.sql) | Revenue and ticket by country | Join with per-invoice totals, share window |
-| [`queries/06_customer_behavior.sql`](queries/06_customer_behavior.sql) | Repeat vs one-time; cancellations | `CASE` bucketing, `UNION ALL` |
+| [`queries/01_monthly_revenue.sql`](queries/01_monthly_revenue.sql) | Receita mensal, crescimento e acumulado | CTE, `LAG`, `SUM` em janela |
+| [`queries/02_rfm_segmentation.sql`](queries/02_rfm_segmentation.sql) | Quais segmentos de cliente importam? | CTEs, quintis com `NTILE`, `CASE` |
+| [`queries/03_cohort_retention.sql`](queries/03_cohort_retention.sql) | As coortes continuam comprando? | Self-join na primeira compra, aritmética de datas, agregação condicional |
+| [`queries/04_product_pareto.sql`](queries/04_product_pareto.sql) | Quão concentrada é a receita por produto? | `ROW_NUMBER`, participação acumulada em janela |
+| [`queries/05_country_performance.sql`](queries/05_country_performance.sql) | Receita e ticket por país | Join com totais por pedido, janela de participação |
+| [`queries/06_customer_behavior.sql`](queries/06_customer_behavior.sql) | Recorrente vs. compra única; cancelamentos | Buckets com `CASE`, `UNION ALL` |
 
-## Data quality notes (found while exploring)
+## Notas de qualidade de dados (encontradas explorando)
 
-- **22.8% of rows have no `customer_id`** — customer-level analysis (RFM, cohorts) covers identified customers only, stated explicitly in each query.
-- Non-product stock codes (`M` = Manual, `POST`/`DOT` = postage, fees) rank among "top products" if not excluded — query 04 filters them out.
-- Cancellations are invoices starting with `C`, with negative quantities; valid-sales queries require `is_cancellation = 0 AND quantity > 0 AND price > 0`.
-- Duplicate rows removed at load (1,067,371 → 1,033,036).
+- **22,8% das linhas não têm `customer_id`** — análises por cliente (RFM, coortes) cobrem só clientes identificados, dito explicitamente em cada consulta.
+- Códigos que não são produto (`M` = ajuste manual, `POST`/`DOT` = frete, taxas) aparecem entre os "top produtos" se não forem excluídos — a consulta 04 filtra.
+- Cancelamentos são pedidos começando com `C`, com quantidades negativas; consultas de venda válida exigem `is_cancellation = 0 AND quantity > 0 AND price > 0`.
+- Linhas duplicadas removidas na carga (1.067.371 → 1.033.036).
 
-## How to run
+## Como executar
 
 ```bash
 pip install -r requirements.txt
-python src/build_db.py     # downloads UCI dataset, builds data/retail.db
-python src/run_queries.py  # runs queries/*.sql, saves results/*.csv
+python src/build_db.py     # baixa o dataset da UCI, monta data/retail.db
+python src/run_queries.py  # roda queries/*.sql, salva results/*.csv
 ```
 
-Or open `data/retail.db` in DB Browser for SQLite / DBeaver and run any file in `queries/` directly.
+Ou abra `data/retail.db` no DB Browser for SQLite / DBeaver e rode qualquer arquivo de `queries/` direto.
 
-## Structure
+## Estrutura
 
 ```
-queries/   6 commented SQL analyses
-src/       build_db.py (download + clean + load), run_queries.py
-results/   CSV output of every query
-images/    charts built from the query results
-data/      SOURCE.md (dataset credit); raw data not redistributed
+queries/   6 análises SQL comentadas
+src/       build_db.py (download + limpeza + carga), run_queries.py
+results/   saída CSV de cada consulta
+images/    gráficos construídos a partir dos resultados
+data/      SOURCE.md (crédito do dataset); dados brutos não redistribuídos
 ```
 
-## Author
+## Autor
 
-**Fabiano Costa** — aspiring Data Scientist, postgraduate student in Data Science & AI.
-[GitHub](https://github.com/Fabiano0306) · [LinkedIn](https://www.linkedin.com/in/fabiano-costa-dev) · [Portfolio](https://fabianocostadev2026.netlify.app)
+**Fabiano Costa** — cientista de dados em formação, pós-graduando em Ciência de Dados & IA.
+[GitHub](https://github.com/Fabiano0306) · [LinkedIn](https://www.linkedin.com/in/fabiano-costa-dev) · [Portfólio](https://fabianocostadev2026.netlify.app)
 
 Dataset: Chen, D. (2015). *Online Retail II*. UCI Machine Learning Repository. https://doi.org/10.24432/C5CG6D
